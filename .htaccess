@@ -1,0 +1,147 @@
+# =============================================================================
+# Apache Server Configuration
+# Enable proper serving of static files and assets
+# =============================================================================
+
+# Enable mod_rewrite for clean URLs (optional, for future use)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Remove trailing slash from URLs
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)/$ /$1 [L,R=301]
+    
+    # Redirect HTTP to HTTPS (uncomment when using HTTPS)
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# =============================================================================
+# Cache Control & Compression
+# =============================================================================
+
+# Set cache headers for static assets
+<FilesMatch "\.(jpg|jpeg|png|gif|svg|ico|webp|woff|woff2|ttf|otf)$">
+    # Cache static assets for 30 days
+    <IfModule mod_expires.c>
+        ExpiresActive On
+        ExpiresDefault "access plus 30 days"
+    </IfModule>
+    
+    # Set proper headers
+    Header set Cache-Control "max-age=2592000, public, must-revalidate"
+    Header set Vary "Accept-Encoding"
+</FilesMatch>
+
+# Cache CSS and JavaScript for 7 days
+<FilesMatch "\.(css|js)$">
+    <IfModule mod_expires.c>
+        ExpiresActive On
+        ExpiresDefault "access plus 7 days"
+    </IfModule>
+    Header set Cache-Control "max-age=604800, public, must-revalidate"
+</FilesMatch>
+
+# =============================================================================
+# Compression
+# =============================================================================
+
+<IfModule mod_deflate.c>
+    # Compress HTML, CSS, JavaScript, XML, JSON
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/xml+rss
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE font/opentype
+    AddOutputFilterByType DEFLATE application/vnd.ms-fontobject
+    AddOutputFilterByType DEFLATE application/x-font-ttf
+</IfModule>
+
+# =============================================================================
+# Security Headers
+# =============================================================================
+
+<IfModule mod_headers.c>
+    # Prevent MIME sniffing
+    Header set X-Content-Type-Options "nosniff"
+    
+    # Enable XSS protection
+    Header set X-XSS-Protection "1; mode=block"
+    
+    # Clickjacking protection
+    Header set X-Frame-Options "SAMEORIGIN"
+    
+    # Referrer Policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Feature Policy (Permissions Policy)
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# =============================================================================
+# MIME Types
+# =============================================================================
+
+<IfModule mod_mime.c>
+    # Web fonts
+    AddType application/font-woff .woff
+    AddType application/font-woff2 .woff2
+    AddType application/x-font-ttf .ttf
+    AddType application/x-font-opentype .otf
+    AddType application/vnd.ms-fontobject .eot
+    
+    # Images
+    AddType image/svg+xml .svg
+    AddType image/webp .webp
+    
+    # JavaScript
+    AddType application/javascript .js
+    AddEncoding gzip .js
+    
+    # CSS
+    AddType text/css .css
+    AddEncoding gzip .css
+    
+    # JSON
+    AddType application/json .json
+</IfModule>
+
+# =============================================================================
+# Prevent Access to Sensitive Files
+# =============================================================================
+
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(md|json|lock|config)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# =============================================================================
+# Directory Listing Prevention
+# =============================================================================
+
+Options -Indexes
+
+# =============================================================================
+# Default Files
+# =============================================================================
+
+DirectoryIndex index.html index.htm
